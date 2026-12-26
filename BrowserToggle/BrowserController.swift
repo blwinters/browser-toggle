@@ -53,11 +53,7 @@ final class BrowserController {
             try await workspace.setDefault(url, for: "http")
         } catch {
             refresh()
-            let failure = error as NSError
-            if failure.domain == NSCocoaErrorDomain && failure.code == NSUserCancelledError ||
-                failure.domain == NSOSStatusErrorDomain && failure.code == -128 {
-                return nil
-            }
+            if Self.isUserCancellation(error as NSError) { return nil }
             return "Couldn’t set \(target.name). \(error.localizedDescription)"
         }
 
@@ -71,6 +67,15 @@ final class BrowserController {
             return "HTTP uses \(target.name), but HTTPS does not. Check the default web browser in System Settings."
         }
         return nil
+    }
+
+    private static func isUserCancellation(_ error: NSError) -> Bool {
+        // NSWorkspace can wrap userCanceledErr in a generic file read error.
+        let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError
+        return [error, underlying].compactMap { $0 }.contains { cause in
+            (cause.domain == NSCocoaErrorDomain && cause.code == NSUserCancelledError) ||
+            (cause.domain == NSOSStatusErrorDomain && cause.code == Int(userCanceledErr))
+        }
     }
 }
 

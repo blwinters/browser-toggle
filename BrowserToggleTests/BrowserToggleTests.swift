@@ -86,6 +86,24 @@ final class BrowserToggleTests: XCTestCase {
         XCTAssertEqual(controller.http, w.safari)
     }
 
+    @MainActor func testWrappedDeclineIsQuietButRealFileErrorsAreReported() async {
+        let w = TestWorkspace()
+        w.http = w.safari
+        w.https = w.safari
+        let controller = BrowserController(workspace: w)
+        w.onRequest = {
+            let cancel = NSError(domain: NSOSStatusErrorDomain, code: -128)
+            throw CocoaError(.fileReadUnknown, userInfo: [NSUnderlyingErrorKey: cancel])
+        }
+        let declined = await controller.change()
+        XCTAssertNil(declined)
+        XCTAssertTrue(controller.matches(.safari))
+        w.onRequest = { throw CocoaError(.fileReadUnknown) }
+        let failed = await controller.change()
+        XCTAssertNotNil(failed)
+        XCTAssertEqual(w.requests, ["http", "http"])
+    }
+
     @MainActor func testMismatchWarnsWithoutWritingHTTPS() async {
         let w = TestWorkspace()
         w.https = w.chrome
