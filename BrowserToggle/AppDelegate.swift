@@ -23,15 +23,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         refresh()
 
         // Also catch changes made while System Settings or another browser stays active.
-        let timer = Timer.scheduledTimer(timeInterval: 3, target: self, selector: #selector(refresh),
+        let timer = Timer.scheduledTimer(timeInterval: 3, target: self, selector: #selector(timerFired(_:)),
                                          userInfo: nil, repeats: true)
         timer.tolerance = 0.5
         NSWorkspace.shared.notificationCenter.addObserver(
-            self, selector: #selector(refresh), name: NSWorkspace.didWakeNotification, object: nil
+            self, selector: #selector(didWake(_:)), name: NSWorkspace.didWakeNotification, object: nil
         )
     }
 
-    @objc private func refresh() {
+    @objc private func timerFired(_ timer: Timer) {
+        refresh()
+    }
+
+    @objc private func didWake(_ notification: Notification) {
+        refresh()
+    }
+
+    private func refresh() {
         controller.refresh()
         guard let button = item.button else { return }
         let url = controller.http?.url
