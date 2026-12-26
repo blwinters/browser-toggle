@@ -63,7 +63,10 @@ final class BrowserController {
             try? await Task.sleep(for: .milliseconds(150))
             refresh()
         }
-        if http?.bundleID == target.rawValue && !matches(target) {
+        guard http?.bundleID == target.rawValue else {
+            return "Couldn’t verify the HTTP switch to \(target.name). Check the default web browser in System Settings."
+        }
+        if https?.bundleID != target.rawValue {
             return "HTTP uses \(target.name), but HTTPS does not. Check the default web browser in System Settings."
         }
         return nil

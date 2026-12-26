@@ -10,10 +10,12 @@ private final class TestWorkspace: BrowserWorkspace {
     var https: Handler?
     var missing: Browser?
     var onRequest: (() async throws -> Void)?
+    var onHTTPRead: (() -> Void)?
     var requests: [String] = []
 
     func handler(for scheme: String) -> Handler? {
-        switch scheme {
+        if scheme == "http" { onHTTPRead?() }
+        return switch scheme {
         case "http": http
         case "https": https
         default: nil
@@ -113,6 +115,52 @@ final class BrowserToggleTests: XCTestCase {
         XCTAssertEqual(w.requests, ["http", "http"])
     }
 
+    @MainActor func testUnchangedHTTPWarnsAfterSuccessfulRequest() async {
+        let w = TestWorkspace()
+        w.http = w.chrome
+        w.https = w.chrome
+        w.onRequest = {}
+        let controller = BrowserController(workspace: w)
+        let message = await controller.change(to: .safari)
+        XCTAssertTrue(message?.contains("HTTP switch to Safari") == true)
+        XCTAssertEqual(controller.http, w.chrome)
+        XCTAssertFalse(controller.isSwitching)
+        XCTAssertEqual(w.requests, ["http"])
+    }
+
+    @MainActor func testOnlyHTTPSChangesStillWarnsAboutHTTP() async {
+        let w = TestWorkspace()
+        w.http = w.safari
+        w.https = w.safari
+        w.onRequest = { [unowned w] in w.https = w.chrome }
+        let controller = BrowserController(workspace: w)
+        let message = await controller.change(to: .chrome)
+        XCTAssertTrue(message?.contains("HTTP switch to Google Chrome") == true)
+        XCTAssertEqual(controller.http, w.safari)
+        XCTAssertEqual(controller.https, w.chrome)
+        XCTAssertEqual(w.requests, ["http"])
+    }
+
+    @MainActor func testDelayedHandlersConvergeWithoutAnotherRequest() async {
+        let w = TestWorkspace()
+        w.http = w.chrome
+        w.https = w.chrome
+        var reads = 0
+        w.onRequest = { [unowned w] in
+            w.onHTTPRead = { [unowned w] in
+                reads += 1
+                if reads == 2 { w.http = w.safari }
+                if reads == 3 { w.https = w.safari }
+            }
+        }
+        let controller = BrowserController(workspace: w)
+        let message = await controller.change()
+        XCTAssertNil(message)
+        XCTAssertEqual(reads, 3)
+        XCTAssertTrue(controller.matches(.safari))
+        XCTAssertEqual(w.requests, ["http"])
+    }
+
     @MainActor func testMismatchWarnsWithoutWritingHTTPS() async {
         let w = TestWorkspace()
         w.https = w.chrome
@@ -196,9 +244,13 @@ final class BrowserToggleTests: XCTestCase {
         credits.enumerateAttribute(.link, in: NSRange(location: 0, length: credits.length)) { value, _, _ in
             if let url = value as? URL { links.append(url) }
         }
+        #if DEBUG
         let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let project = source.appendingPathComponent("BrowserToggle.xcodeproj")
         XCTAssertTrue(links.contains(project))
+        #else
+        XCTAssertFalse(links.contains { $0.pathExtension == "xcodeproj" })
+        #endif
         XCTAssertTrue(links.contains(Bundle.main.bundleURL.deletingLastPathComponent()))
         XCTAssertTrue(links.contains { $0.absoluteString == "https://github.com/blwinters/browser-toggle" })
     }

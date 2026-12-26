@@ -67,11 +67,13 @@ final class StatusMenu: NSObject {
             credits.append(NSAttributedString(string: title, attributes: link))
         }
 
+        #if DEBUG
         let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let project = source.appendingPathComponent("BrowserToggle.xcodeproj")
         if FileManager.default.fileExists(atPath: project.path) {
             appendLink("Xcode · " + (source.path as NSString).abbreviatingWithTildeInPath, to: project)
         }
+        #endif
         if let repository = URL(string: "https://github.com/blwinters/browser-toggle") {
             appendLink("GitHub · blwinters/browser-toggle", to: repository)
         }

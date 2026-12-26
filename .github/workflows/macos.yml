@@ -1,0 +1,33 @@
+name: macOS
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build Release and run unhosted tests
+        run: |
+          args=(-project BrowserToggle.xcodeproj -scheme "Browser Toggle" -destination 'platform=macOS' -derivedDataPath .build/DerivedData)
+          xcodebuild "${args[@]}" -configuration Release build
+          xcodebuild "${args[@]}" -configuration Debug test
+          xcodebuild "${args[@]}" -configuration Release test
+      - name: Check Release executable for build paths
+        run: |
+          exe=".build/DerivedData/Build/Products/Release/Browser Toggle.app/Contents/MacOS/Browser Toggle"
+          test -s "$exe"
+          # strings can omit paths in the Mach-O symbol table.
+          python3 - "$exe" <<'PYTHON'
+          import os, pathlib, sys
+          binary = pathlib.Path(sys.argv[1]).read_bytes()
+          for marker in (os.fsencode(os.environ["GITHUB_WORKSPACE"]), b"/Users/", b"BrowserToggle.xcodeproj"):
+              if marker in binary:
+                  sys.exit("Release contains an absolute path or development project reference.")
+          PYTHON
