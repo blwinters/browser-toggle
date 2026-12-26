@@ -1,0 +1,30 @@
+# Browser Toggle
+
+A menu bar app for macOS 13 or later. The icon shows the browser macOS uses for HTTP links.
+
+- **Click** to switch from Safari to Google Chrome or from any other browser to Safari. macOS may ask you to confirm. Keep your current browser to cancel.
+- **Right-click or Control-click** for **Set Safari**, **Set Chrome**, **Launch at Login**, and **Quit**. Missing browsers are disabled.
+- **Launch at Login** is optional. A dash means macOS needs approval in System Settings. Click the item to open Login Items.
+
+Browser Toggle asks macOS to change HTTP, then checks both HTTP and HTTPS. A checkmark means both agree. If they differ, check **Default web browser** in System Settings. Changes made elsewhere appear within a few seconds.
+
+There is no main window or Dock icon. The app uses AppKit and Service Management. It makes no network requests and requires no Accessibility permission, administrator access, or third-party libraries.
+
+## Build and test
+
+Open `BrowserToggle.xcodeproj` in Xcode 16 or later. Choose **Browser Toggle** and **My Mac**, then press **⌘R** to run or **⌘U** to test. Tests use simulated defaults and require macOS 14 or later.
+
+To build a locally signed Release copy from the repository root, run
+
+```sh
+xcodebuild -project BrowserToggle.xcodeproj -scheme "Browser Toggle" \
+  -configuration Release -destination 'platform=macOS' -derivedDataPath .build/DerivedData build
+```
+
+## Install
+
+Quit any development copy. In Finder, use **Go → Go to Folder** to open the project's `.build/DerivedData/Build/Products/Release` folder. Copy **Browser Toggle.app** into `~/Applications` and open it there. Enable **Launch at Login** from the installed copy if desired.
+
+## Remove
+
+Turn off **Launch at Login** if enabled, choose **Quit**, then move **Browser Toggle.app** to the Trash. Removing the app leaves your current browser preference in place.
