@@ -1,6 +1,6 @@
 # Browser Toggle
 
-A menu bar app for macOS 13 or later. The icon shows the browser macOS uses for HTTP links.
+A menu bar app for macOS 13 or later. The icon shows the browser macOS uses for HTTP links. Safari and Chrome use monochrome icons that adapt to the menu bar. Other browsers retain their app icons.
 
 - **Click** to switch from Safari to Google Chrome or from any other browser to Safari. macOS may ask you to confirm. Keep your current browser to cancel.
 - **Right-click or Control-click** for **Set Safari**, **Set Chrome**, **Launch at Login**, and **Quit**. Missing browsers are disabled.

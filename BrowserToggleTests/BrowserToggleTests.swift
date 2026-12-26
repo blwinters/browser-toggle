@@ -37,6 +37,15 @@ private final class TestWorkspace: BrowserWorkspace {
 }
 
 final class BrowserToggleTests: XCTestCase {
+    @MainActor func testStatusIconsAreDistinctMonochromeTemplates() async throws {
+        let w = TestWorkspace()
+        let safari = try XCTUnwrap(StatusIcon.image(for: w.safari))
+        let chrome = try XCTUnwrap(StatusIcon.image(for: w.chrome))
+        XCTAssertTrue(safari.isTemplate)
+        XCTAssertTrue(chrome.isTemplate)
+        XCTAssertNotEqual(try XCTUnwrap(safari.tiffRepresentation), try XCTUnwrap(chrome.tiffRepresentation))
+    }
+
     @MainActor func testToggleBothWaysRequestsOnlyHTTP() async {
         let w = TestWorkspace()
         w.http = w.chrome

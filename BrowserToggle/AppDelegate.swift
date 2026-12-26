@@ -45,10 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let url = controller.http?.url
         if displayedURL != url || button.image == nil {
             displayedURL = url
-            let icon = url.map { NSWorkspace.shared.icon(forFile: $0.path) }
-                ?? NSImage(systemSymbolName: "globe", accessibilityDescription: "Browser Toggle")
-            icon?.size = NSSize(width: 18, height: 18)
-            button.image = icon
+            button.image = StatusIcon.image(for: controller.http)
         }
 
         let name = url?.deletingPathExtension().lastPathComponent ?? "Unknown"

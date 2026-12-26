@@ -11,7 +11,9 @@
 		A10000000000000000000003 /* BrowserController.swift */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001; };
 		A10000000000000000000004 /* BrowserToggleTests.swift */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003; };
 		A10000000000000000000005 /* StatusMenu.swift */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004; };
+		A10000000000000000000007 /* StatusIcon.swift */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008; };
 		A10000000000000000000006 /* StatusMenu.swift */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004; };
+		A10000000000000000000008 /* StatusIcon.swift */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -19,6 +21,7 @@
 		B10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserToggleTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMenu.swift; sourceTree = "<group>"; };
+		B10000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusIcon.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "Browser Toggle.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = BrowserToggleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
@@ -41,6 +44,7 @@
 				B10000000000000000000002 /* AppDelegate.swift */,
 				B10000000000000000000001 /* BrowserController.swift */,
 				B10000000000000000000004 /* StatusMenu.swift */,
+				B10000000000000000000008 /* StatusIcon.swift */,
 			);
 			path = BrowserToggle;
 			sourceTree = "<group>";
@@ -104,13 +108,13 @@
 		E10000000000000000000001 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000005);
+			files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000005, A10000000000000000000007);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E10000000000000000000002 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A10000000000000000000003, A10000000000000000000004, A10000000000000000000006);
+			files = (A10000000000000000000003, A10000000000000000000004, A10000000000000000000006, A10000000000000000000008);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
