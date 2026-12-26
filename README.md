@@ -3,7 +3,8 @@
 A menu bar app for macOS 13 or later. The icon shows the browser macOS uses for HTTP links. Safari and Chrome use monochrome icons that adapt to the menu bar. Other browsers retain their app icons.
 
 - **Click** to switch from Safari to Google Chrome or from any other browser to Safari. macOS may ask you to confirm. Keep your current browser to cancel.
-- **Right-click or Control-click** for **Set Safari**, **Set Chrome**, **Launch at Login**, and **Quit**. Missing browsers are disabled.
+- **Right-click or Control-click** for **About Browser Toggle**, **Set Safari**, **Set Chrome**, **Launch at Login**, and **Quit**. Missing browsers are disabled.
+- **About Browser Toggle** shows the version and links to the [GitHub repository](https://github.com/blwinters/browser-toggle), the folder containing the running app, and the Xcode project if it’s still at its build location.
 - **Launch at Login** is optional. A dash means macOS needs approval in System Settings. Click the item to open Login Items.
 
 Browser Toggle asks macOS to change HTTP, then checks both HTTP and HTTPS. A checkmark means both agree. If they differ, check **Default web browser** in System Settings. Changes made elsewhere appear within a few seconds.

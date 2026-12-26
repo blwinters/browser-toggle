@@ -170,7 +170,7 @@ final class BrowserToggleTests: XCTestCase {
                                 select: { selected = $0 }, toggleLogin: { loginToggled = true })
         let menu = status.menu
         XCTAssertEqual(menu.items.filter { !$0.isSeparatorItem }.map(\.title),
-                       ["Set Safari", "Set Chrome", "Launch at Login", "Quit"])
+                       ["About Browser Toggle", "Set Safari", "Set Chrome", "Launch at Login", "Quit"])
         XCTAssertEqual(menu.item(withTitle: "Set Safari")?.isEnabled, false)
         XCTAssertEqual(menu.item(withTitle: "Set Chrome")?.state, .on)
         XCTAssertEqual(menu.item(withTitle: "Launch at Login")?.state, .on)
@@ -181,6 +181,26 @@ final class BrowserToggleTests: XCTestCase {
         }
         XCTAssertEqual(selected, .chrome)
         XCTAssertTrue(loginToggled)
+    }
+
+    @MainActor func testAboutIsFirstAndLinksToManagementLocations() async throws {
+        _ = NSApplication.shared
+        let status = StatusMenu(controller: BrowserController(workspace: TestWorkspace()), login: .notRegistered,
+                                select: { _ in XCTFail("Unexpected switch") }, toggleLogin: { XCTFail("Unexpected login change") })
+        let first = try XCTUnwrap(status.menu.items.first)
+        XCTAssertEqual(first.title, "About Browser Toggle")
+        XCTAssertNotNil(first.action)
+        XCTAssertTrue(status.menu.items[1].isSeparatorItem)
+        let credits = StatusMenu.aboutCredits()
+        var links = [URL]()
+        credits.enumerateAttribute(.link, in: NSRange(location: 0, length: credits.length)) { value, _, _ in
+            if let url = value as? URL { links.append(url) }
+        }
+        let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let project = source.appendingPathComponent("BrowserToggle.xcodeproj")
+        XCTAssertTrue(links.contains(project))
+        XCTAssertTrue(links.contains(Bundle.main.bundleURL.deletingLastPathComponent()))
+        XCTAssertTrue(links.contains { $0.absoluteString == "https://github.com/blwinters/browser-toggle" })
     }
 
     @MainActor func testSplitDefaultsAndPendingLoginAreNotChecked() async {
